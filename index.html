@@ -14,6 +14,8 @@ body{background:#04060b;color:#dbe4ee;font-family:ui-monospace,'SF Mono',Menlo,m
 .tk{font-size:11px;color:#8d99ab;margin-right:22px;letter-spacing:.04em}
 .tk b{color:#dbe4ee;font-weight:600}
 .tk i{font-style:normal}
+.markets{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:5px}
+.markets .tk{margin-right:0;font-size:10px}
 .hero{text-align:center;margin:10px 0 2px}
 .eq{font-size:44px;font-weight:700;letter-spacing:-.01em;text-shadow:0 0 24px rgba(41,241,156,.12)}
 .pills{display:flex;gap:8px;justify-content:center;margin-top:6px}
@@ -39,7 +41,7 @@ canvas{display:block;width:100%}
 .scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.012) 3px 4px);pointer-events:none}
 </style></head><body>
 <div class="top"><span class="logo">AREKHANDIA / TRADING DESK</span><span class="badge">SIMULATION</span></div>
-<div class="tapewrap"><span class="tapein"><span class="tk">PROTOTYP · SIMULIERTER HANDEL PAUSIERT</span></span></div>
+<div class="tapewrap"><span class="tapein"><span class="tk" id="health">PROTOTYP · STÜNDLICHER CHECK</span></span></div>
 <div class="hero">
   <div class="eq">$10'000.00</div>
   <div class="pills">
@@ -47,8 +49,8 @@ canvas{display:block;width:100%}
     <span class="pill" style="color:#29f19c">PAPIERGELD</span>
   </div>
 </div>
-<div class="panel"><div class="scan"></div><div class="ptitle">MARKT-NETZ · PAUSIERT</div>
-<canvas id="net" width="760" height="660"></canvas></div>
+<div class="panel"><div class="scan"></div><div class="ptitle">MARKT-NETZ · TAGESKERZEN 16.12.2026</div>
+<canvas id="net" width="760" height="660"></canvas><div class="markets"><span class="tk">BTC <b>$43'982.33</b> <i style="color:#ff5064">-0.6%</i></span><span class="tk">ETH <b>$1'358.70</b> <i style="color:#ff5064">-1.5%</i></span><span class="tk">LTC <b>$40.27</b> <i style="color:#ff5064">-0.9%</i></span></div></div>
 <div class="grid">
   <div class="kpi"><div class="l">BARGELD</div><div class="v">$10'000.00</div></div>
   <div class="kpi"><div class="l">INVESTIERT</div><div class="v">$0.00</div></div>
@@ -63,15 +65,15 @@ canvas{display:block;width:100%}
 </div>
 <div class="panel"><div class="scan"></div><div class="ptitle">OFFENE POSITIONEN</div><div class="empty">Keine offenen Positionen.</div></div>
 <div class="panel"><div class="scan"></div><div class="ptitle">TRADE TAPE</div><div class="empty">Noch keine simulierten Trades.</div></div>
-<div class="note">Prototyp. Der simulierte Handel ist pausiert. Du siehst den letzten geprüften Stand des Papierkontos.</div>
+<div class="note">Prototyp. Der Bot prüft die Daten stündlich. Signale und simulierte Ausführungen beruhen nur auf abgeschlossenen UTC-Tageskerzen. Fehlende Tage werden nachgeholt. Keine Intraday-Trades.</div>
 <div class="note"><div class="ptitle">HISTORISCHER TEST · GETRENNT VOM PAPIERKONTO</div>
 <div class="trow result"><span>2019–2023</span><span>+11,5% / +62,6%</span></div>
 <div class="trow result"><span>2024–16.12.2026</span><span>+1,3% / +1,2%</span></div>
 <div class="trow result"><span>Einbruch seit 2024</span><span>-9,6% / -65,5%</span></div>
 <div style="padding-top:8px">Links: Strategie. Rechts: Bitcoin halten. Renditen pro Jahr nach geschätzten Kosten. BTC, ETH und LTC, abgeschlossene Tageskerzen. Der Zeitraum ab 2024 war schon untersucht, also kein unabhängiger Test. Ein Vorteil ist nicht belegt.</div></div>
-<div class="foot">START $10'000.00 · KONTOSTAND VOM 17.12.2026 · 04:15 MEZ<br>KEIN ECHTES GELD · KEINE ECHTEN ORDERS</div>
+<div class="foot">START $10'000.00 · LETZTER CHECK 17.12.2026 · 11:13 CET<br>KEIN ECHTES GELD · KEINE ECHTEN ORDERS</div>
 <script>
-const NODES=[], PTS=[], TOT=0.0, CASHF=1.0;
+const NODES=[["BTC", 0.5217, 0, -0.0058, 43982.33], ["ETH", 0.5478, 0, -0.0147, 1358.7], ["LTC", 0.6503, 0, -0.0087, 40.27]], PTS=[], TOT=0.0, CASHF=1.0;
 const GREEN='#29f19c',RED='#ff5064';
 function net(){
 const cv=document.getElementById('net'),x=cv.getContext('2d'),W=760,H=660,cx=W/2,cy=H/2+10,R=252;
@@ -92,7 +94,7 @@ const P=[];
 NODES.forEach((d,i)=>{
 const a=-Math.PI/2+i/n*2*Math.PI;
 const prox=Math.min(Math.max(d[1],0.3),1.02);
-const rf=d[2]?0.99:0.18+0.78*(prox-pmin)/pspread;
+const rf=d[2]?0.99:0.26+0.68*Math.min(1,Math.max(0,(prox-0.65)/0.35));
 P.push([cx+Math.cos(a)*R*rf,cy+Math.sin(a)*R*rf,a]);
 });
 for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
@@ -116,7 +118,7 @@ x.strokeStyle='rgba(41,241,156,.25)';x.beginPath();x.arc(cx,cy,58,0,7);x.stroke(
 x.fillStyle='#8290a3';x.font='600 12px ui-monospace,monospace';x.textAlign='center';
 x.fillText('PAPER DESK',cx,cy-8);
 x.fillStyle='#dbe4ee';x.font='700 16px ui-monospace,monospace';
-x.fillText('0 POS · PAUSE',cx,cy+13);
+x.fillText('0 POS · SCAN',cx,cy+13);
 
 }
 frame();
@@ -148,4 +150,8 @@ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,TOT>=0?'rgba(41,241,156
 x.fillStyle=g;x.fill();
 }
 net();donut();eqc();
+if (true) {
+  const stale=()=>{if(Date.now()-1797502397000>100*60*1000)document.getElementById('health').textContent='PROTOTYP · CHECK ÜBERFÄLLIG';};
+  stale();setInterval(stale,60000);
+}
 </script></body></html>
