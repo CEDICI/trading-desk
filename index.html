@@ -26,6 +26,7 @@ body{background:#04060b;color:#dbe4ee;font-family:ui-monospace,'SF Mono',Menlo,m
 .kpi .v{font-size:14px;font-weight:700;margin-top:3px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .trow{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #10161f;font-size:11px;align-items:baseline}
+.result span:last-child{white-space:nowrap}
 .trow:last-child{border-bottom:none}
 .tt{color:#8290a3;white-space:nowrap}
 .ts{font-weight:700;white-space:nowrap}
@@ -62,8 +63,13 @@ canvas{display:block;width:100%}
 </div>
 <div class="panel"><div class="scan"></div><div class="ptitle">OFFENE POSITIONEN</div><div class="empty">Keine offenen Positionen.</div></div>
 <div class="panel"><div class="scan"></div><div class="ptitle">TRADE TAPE</div><div class="empty">Noch keine simulierten Trades.</div></div>
-<div class="note">Prototyp. Der simulierte Handel ist pausiert. Du siehst den letzten geprüften Stand des Papierkontos. Backtest-Zahlen sind bis zum neuen Test ausgeblendet.</div>
-<div class="foot">START $10'000.00 · KONTOSTAND VOM 2026-12-17 03:15 UTC<br>KEIN ECHTES GELD · KEINE ECHTEN ORDERS</div>
+<div class="note">Prototyp. Der simulierte Handel ist pausiert. Du siehst den letzten geprüften Stand des Papierkontos.</div>
+<div class="note"><div class="ptitle">HISTORISCHER TEST · GETRENNT VOM PAPIERKONTO</div>
+<div class="trow result"><span>2019–2023</span><span>+11,5% / +62,6%</span></div>
+<div class="trow result"><span>2024–16.12.2026</span><span>+1,3% / +1,2%</span></div>
+<div class="trow result"><span>Einbruch seit 2024</span><span>-9,6% / -65,5%</span></div>
+<div style="padding-top:8px">Links: Strategie. Rechts: Bitcoin halten. Renditen pro Jahr nach geschätzten Kosten. BTC, ETH und LTC, abgeschlossene Tageskerzen. Der Zeitraum ab 2024 war schon untersucht, also kein unabhängiger Test. Ein Vorteil ist nicht belegt.</div></div>
+<div class="foot">START $10'000.00 · KONTOSTAND VOM 17.12.2026 · 04:15 MEZ<br>KEIN ECHTES GELD · KEINE ECHTEN ORDERS</div>
 <script>
 const NODES=[], PTS=[], TOT=0.0, CASHF=1.0;
 const GREEN='#29f19c',RED='#ff5064';
