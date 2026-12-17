@@ -43,6 +43,10 @@ body{background:#eeeee7;color:#142220;font-family:ui-monospace,'SF Mono',Menlo,m
 .network-key{display:flex;justify-content:space-between;font-size:8px;gap:4px;border-top:1px solid #c7d1c5;padding-top:5px}
 .trace{display:flex;align-items:center;justify-content:space-between;font-size:8px;gap:4px;margin-top:7px;padding:6px;border:1px solid #bfc9bf;background:#dfe9df;color:#22443a}
 .trace-label{font-weight:800;letter-spacing:.18em}
+.scanline{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:9px;font-weight:600;letter-spacing:.08em}
+.scanline b{font-size:23px;letter-spacing:0}
+.scanbadge{float:right;color:#087a52}
+.scanstatus{font-size:9.5px;color:#394d43;line-height:1.5;margin-top:5px}
 .trace b{color:#087a52}
 #net{height:218px;object-fit:fill}
 .kpi .v{font-variant-numeric:tabular-nums;font-size:14px;font-weight:700;margin-top:3px}
@@ -62,15 +66,15 @@ canvas{display:block;width:100%}
 </style></head><body>
 <div class="top"><span class="logo"><span class="wordmark" aria-hidden="true">◉</span> TRADING DESK <span class="edition">/ A01</span></span><span class="badge">SIMULATION</span></div>
 <div class="tapewrap"><span class="tapein"><span class="tk" id="health"><span class="livepin heartbeat" aria-hidden="true"></span>PROTOTYP · PAPER-BOT LÄUFT · CHECK STÜNDLICH</span></span></div>
-<div class="marquee" aria-label="Kurse zum letzten Tagesschluss"><div class="marquee-clip"><div class="marquee-track"><div class="marquee-group"><span class="tk">BTC <b>$43'982.33</b> <i style="color:#a72542">-0.6%</i></span><span class="tk">ETH <b>$1'358.70</b> <i style="color:#a72542">-1.5%</i></span><span class="tk">LTC <b>$40.27</b> <i style="color:#a72542">-0.9%</i></span></div><div class="marquee-group" aria-hidden="true"><span class="tk">BTC <b>$43'982.33</b> <i style="color:#a72542">-0.6%</i></span><span class="tk">ETH <b>$1'358.70</b> <i style="color:#a72542">-1.5%</i></span><span class="tk">LTC <b>$40.27</b> <i style="color:#a72542">-0.9%</i></span></div></div></div><button id="ticker-motion" type="button" aria-label="Ticker-Bewegung pausieren" aria-pressed="false">Ⅱ</button></div>
+<div class="marquee" aria-label="Kurse zum letzten Tagesschluss"><div class="marquee-clip"><div class="marquee-track"><div class="marquee-group"><span class="tk">BTC <b>$44'908.89</b> <i style="color:#087a52">+0.1%</i></span><span class="tk">ETH <b>$1'405.63</b> <i style="color:#087a52">+0.3%</i></span><span class="tk">SOL <b>$56.27</b> <i style="color:#087a52">+0.2%</i></span><span class="tk">XRP <b>$0.75</b> <i style="color:#a72542">-0.0%</i></span><span class="tk">ADA <b>$0.13</b> <i style="color:#087a52">+1.0%</i></span><span class="tk">LINK <b>$7.43</b> <i style="color:#087a52">+0.5%</i></span></div><div class="marquee-group" aria-hidden="true"><span class="tk">BTC <b>$44'908.89</b> <i style="color:#087a52">+0.1%</i></span><span class="tk">ETH <b>$1'405.63</b> <i style="color:#087a52">+0.3%</i></span><span class="tk">SOL <b>$56.27</b> <i style="color:#087a52">+0.2%</i></span><span class="tk">XRP <b>$0.75</b> <i style="color:#a72542">-0.0%</i></span><span class="tk">ADA <b>$0.13</b> <i style="color:#087a52">+1.0%</i></span><span class="tk">LINK <b>$7.43</b> <i style="color:#087a52">+0.5%</i></span></div></div></div><button id="ticker-motion" type="button" aria-label="Ticker-Bewegung pausieren" aria-pressed="false">Ⅱ</button></div>
 <div class="hero">
-  <div class="balance-label">KONTOSTAND · USD PAPER</div><div class="eq">$10'000.00</div>
+  <div class="balance-label">TAGESSTRATEGIE · USD PAPER</div><div class="eq">$10'000.00</div>
   <div class="pills">
     <span class="pill" style="color:#087a52">▲ +0.0% GESAMT</span>
     <span class="pill" style="color:#087a52">PAPIERGELD</span>
   </div>
 </div>
-<div class="panel"><div class="scan"></div><div class="ptitle">MARKT-NETZ · TAGESKERZEN 16.12.2026</div>
+<div class="panel"><div class="scan"></div><div class="ptitle">MARKT-NETZ · STUNDENKERZE BIS 11:00 CET</div>
 <canvas id="net" width="760" height="660" aria-label="Krypto-Kurse und Abstand zum Kaufsignal"></canvas><div class="network-key"><span>01 / SIGNALNETZ</span><span>NÄHER AM SIGNAL = WEITER AUSSEN</span></div></div>
 <div class="grid">
   <div class="kpi"><div class="l">BARGELD</div><div class="v">$10'000.00</div></div>
@@ -80,14 +84,22 @@ canvas{display:block;width:100%}
   <div class="kpi"><div class="l">GEBÜHREN</div><div class="v">$0.00</div></div>
   <div class="kpi"><div class="l">TREFFERQUOTE</div><div class="v">—</div></div>
 </div>
-<div class="trace"><span class="trace-label">CHECKLOG</span><span>DATEN <b>✓</b></span><span>SIGNALE <b>✓</b></span><span>SIM. TRADES <b>00</b></span></div>
+<div class="trace"><span class="trace-label">CHECKLOG · TAG</span><span>DATEN <b>✓</b></span><span>SIGNALE <b>✓</b></span><span>SIM. TRADES <b>00</b></span></div>
+<section class="panel intraday">
+    <div class="ptitle">02 / STUNDENSTRATEGIE <span class="scanbadge">PAPIER-TEST</span></div>
+    <div class="scanline"><b>$10'000.00</b><span>SEPARATES PAPIERKONTO</span></div>
+    <div class="trace"><span>CHECK 11:24 CET</span><span>6 PAARE</span><span>2 EINSTIEGSSIGNALE</span><span>0 SIM. TRADES</span></div>
+    <div class="scanstatus">DATEN ✓ · SIGNALE ✓ · Signale sind noch keine Käufe. Das neue Papierkonto beginnt mit der Kerze ab 17.12. 12:00 CET. Keine rückdatierten Trades.</div>
+    <div class="scanstatus">Historischer 30-Tage-Test: -6,6% nach geschätzten Kosten. 19 Einstiege. Kein nachgewiesener Vorteil.</div>
+    
+    </section>
 <div class="duo">
   <div class="panel" style="margin-top:0"><div class="scan"></div><div class="ptitle">ALLOCATION</div><canvas id="donut" width="320" height="240"></canvas></div>
   <div class="panel" style="margin-top:0"><div class="scan"></div><div class="ptitle">EQUITY-KURVE</div><canvas id="eqc" width="320" height="240"></canvas></div>
 </div>
 <div class="panel"><div class="scan"></div><div class="ptitle">OFFENE POSITIONEN</div><div class="empty">Keine offenen Positionen.</div></div>
 <div class="panel"><div class="scan"></div><div class="ptitle">TRADE TAPE</div><div class="empty">Noch keine simulierten Trades.</div></div>
-<div class="note">Prototyp. Der Bot prüft die Daten stündlich. Signale und simulierte Ausführungen beruhen nur auf abgeschlossenen UTC-Tageskerzen. Fehlende Tage werden nachgeholt. Keine Intraday-Trades.</div>
+<div class="note">Prototyp. Der Bot prüft die Daten stündlich. Es werden nur abgeschlossene Kerzen genutzt. Fehlende Zeitfenster werden nachgeholt. Tages- und Stundentest haben getrennte Papierkonten.</div>
 <div class="note"><div class="ptitle">HISTORISCHER TEST · GETRENNT VOM PAPIERKONTO</div>
 <div class="trow result"><span>2019–2023</span><span>+11,5% / +62,6%</span></div>
 <div class="trow result"><span>2024–16.12.2026</span><span>+1,3% / +1,2%</span></div>
@@ -95,7 +107,7 @@ canvas{display:block;width:100%}
 <div style="padding-top:8px">Links: Strategie. Rechts: Bitcoin halten. Renditen pro Jahr nach geschätzten Kosten. BTC, ETH und LTC, abgeschlossene Tageskerzen. Der Zeitraum ab 2024 war schon untersucht, also kein unabhängiger Test. Ein Vorteil ist nicht belegt.</div></div>
 <div class="foot">START $10'000.00 · LETZTER CHECK 17.12.2026 · 11:13 CET<br>KEIN ECHTES GELD · KEINE ECHTEN ORDERS</div>
 <script>
-const NODES=[["BTC", 0.5217, 0, -0.0058, 43982.33], ["ETH", 0.5478, 0, -0.0147, 1358.7], ["LTC", 0.6503, 0, -0.0087, 40.27]], PTS=[], TOT=0.0, CASHF=1.0;
+const NODES=[["BTC", 0.9735, 0, 0.0014, 44908.89], ["ETH", 0.9886, 0, 0.0029, 1405.63], ["SOL", 0.9935, 0, 0.002, 56.27], ["XRP", 0.9908, 0, -0.0003, 0.75], ["ADA", 1.0053, 1, 0.0097, 0.13], ["LINK", 1.0008, 1, 0.0049, 7.43]], PTS=[], TOT=0.0, CASHF=1.0;
 const GREEN='#087a52',RED='#a72542',ACTIVE=true;
 const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
 const control=document.getElementById('ticker-motion');
