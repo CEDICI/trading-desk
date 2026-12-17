@@ -1,56 +1,77 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 
-<title>Trading Desk — Simulation</title>
+<title>Trading Desk | Simulation</title>
 <style>
 *{margin:0;box-sizing:border-box}
-body{background:#04060b;color:#dbe4ee;font-family:ui-monospace,'SF Mono',Menlo,monospace;padding:10px 10px 30px;max-width:430px;margin:0 auto}
-.top{display:flex;justify-content:space-between;align-items:center;padding:2px 2px 8px}
-.logo{font-size:11px;letter-spacing:.2em;color:#7e8ca0}
-.badge{font-size:10px;letter-spacing:.18em;color:#ff5064;border:1px solid #ff5064;border-radius:4px;padding:3px 8px}
-.tapewrap{overflow:hidden;border-top:1px solid #16202e;border-bottom:1px solid #16202e;padding:5px 0;white-space:nowrap}
-.tapein{display:inline-block;animation:none}
+body{background:#eeeee7;color:#142220;font-family:ui-monospace,'SF Mono',Menlo,monospace;padding:8px 9px 28px;max-width:450px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;padding:2px 2px 6px}
+.logo{font-size:11px;letter-spacing:.2em;color:#243a34}
+.badge{font-size:10px;letter-spacing:.18em;color:#a72542;border:1px solid #a72542;border-radius:4px;padding:3px 8px}
+.tapewrap{overflow:hidden;border-top:1px solid #bfc9bf;border-bottom:1px solid #bfc9bf;padding:5px 0;white-space:nowrap}
+.tapein{display:inline-block}
+.livepin{display:inline-block;width:6px;height:6px;border-radius:50%;background:#52efb4;margin-right:9px;vertical-align:2px;box-shadow:0 0 9px #52efb4}
+.heartbeat{animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.38;box-shadow:0 0 3px #52efb4}}
+.marquee{display:flex;align-items:center;border-bottom:1px solid #bfc9bf;min-height:27px;overflow:hidden}
+.marquee-clip{flex:1;min-width:0;overflow:hidden;mask-image:linear-gradient(to right,transparent,#000 9px,#000 calc(100% - 17px),transparent)}
+.marquee-track{display:flex;width:max-content;animation:mq 16s linear infinite;will-change:transform}
+.marquee-group{display:flex;gap:21px;align-items:center;flex:none;padding:0 20px 0 12px;min-width:400px}
+.marquee-group .tk{margin:0;font-size:10px;white-space:nowrap}
+.marquee button{color:#263f36;background:transparent;border:0;border-left:1px solid #bfc9bf;min-height:32px;min-width:32px;cursor:pointer}
+.marquee.paused .marquee-track,.marquee:focus-within .marquee-track{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.marquee-track,.heartbeat{animation:none}.marquee-clip{overflow-x:auto;mask-image:none}.marquee button{display:none}}
+
 @keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.tk{font-size:11px;color:#8d99ab;margin-right:22px;letter-spacing:.04em}
-.tk b{color:#dbe4ee;font-weight:600}
+.tk{font-size:11px;color:#324f44;margin-right:22px;letter-spacing:.04em}
+.tk b{color:#142220;font-weight:600}
 .tk i{font-style:normal}
 .markets{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:5px}
 .markets .tk{margin-right:0;font-size:10px}
 .hero{text-align:center;margin:10px 0 2px}
-.eq{font-size:44px;font-weight:700;letter-spacing:-.01em;text-shadow:0 0 24px rgba(41,241,156,.12)}
+.eq{font-variant-numeric:tabular-nums;font-size:44px;font-weight:700;letter-spacing:-.01em;text-shadow:0 0 24px rgba(38,171,106,.12)}
 .pills{display:flex;gap:8px;justify-content:center;margin-top:6px}
-.pill{font-size:12px;padding:3px 10px;border-radius:4px;border:1px solid #16202e;background:#0b0f18}
-.panel{background:#0b0f18;border:1px solid #16202e;border-radius:10px;margin-top:10px;padding:10px;position:relative;overflow:hidden}
-.ptitle{font-size:9.5px;letter-spacing:.2em;color:#8290a3;margin-bottom:8px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-.kpi{background:#0b0f18;border:1px solid #16202e;border-radius:8px;padding:8px}
-.kpi .l{font-size:8.5px;letter-spacing:.13em;color:#8290a3}
-.kpi .v{font-size:14px;font-weight:700;margin-top:3px}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.trow{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #10161f;font-size:11px;align-items:baseline}
+.pill{font-size:12px;padding:3px 10px;border-radius:4px;border:1px solid #bfc9bf;background:#f7f8f2}
+.panel{background:#f7f8f2;border:1px solid #bfc9bf;border-radius:3px;margin-top:7px;padding:8px;position:relative;overflow:hidden}
+.ptitle{font-size:9.5px;letter-spacing:.2em;color:#354a43;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:7px}
+.kpi{background:#f7f8f2;border:1px solid #bfc9bf;border-radius:3px;padding:7px}
+.kpi .l{font-size:8.5px;letter-spacing:.13em;color:#354a43}
+.wordmark{display:inline-grid;place-items:center;border-radius:4px;background:#142d26;color:#f2faf5;width:22px;height:22px;margin-right:6px;font-size:15px}
+.edition,.balance-label,.network-key{color:#39564c;font-weight:600;font-size:9px;letter-spacing:.13em}
+.balance-label{margin-bottom:3px}
+.network-key{display:flex;justify-content:space-between;font-size:8px;gap:4px;border-top:1px solid #c7d1c5;padding-top:5px}
+.trace{display:flex;align-items:center;justify-content:space-between;font-size:8px;gap:4px;margin-top:7px;padding:6px;border:1px solid #bfc9bf;background:#dfe9df;color:#22443a}
+.trace-label{font-weight:800;letter-spacing:.18em}
+.trace b{color:#087a52}
+#net{height:218px;object-fit:fill}
+.kpi .v{font-variant-numeric:tabular-nums;font-size:14px;font-weight:700;margin-top:3px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:7px}
+.trow{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #d1d9ce;font-size:11px;align-items:baseline}
 .result span:last-child{white-space:nowrap}
 .trow:last-child{border-bottom:none}
-.tt{color:#8290a3;white-space:nowrap}
+.tt{color:#354a43;white-space:nowrap}
 .ts{font-weight:700;white-space:nowrap}
-.td{color:#8d99ab;flex:1;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.td{color:#324f44;flex:1;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tv,.tp{white-space:nowrap;text-align:right}
-.empty{color:#8492a6;font-size:10px;letter-spacing:.1em;text-align:center;padding:12px 0}
-.note{background:#0f0d07;border:1px solid #2a2410;color:#a5935a;font-size:9.5px;letter-spacing:.03em;line-height:1.55;border-radius:8px;padding:9px 11px;margin-top:10px}
-.foot{color:#3d4656;font-size:9px;letter-spacing:.08em;text-align:center;margin-top:12px;line-height:1.7}
+.empty{color:#465a50;font-size:10px;letter-spacing:.1em;text-align:center;padding:12px 0}
+.note{background:#eff0e6;border:1px solid #bcc8b8;color:#3f5547;font-size:9.5px;letter-spacing:.03em;line-height:1.55;border-radius:8px;padding:9px 11px;margin-top:10px}
+.foot{color:#42594d;font-size:9px;letter-spacing:.08em;text-align:center;margin-top:12px;line-height:1.7}
 canvas{display:block;width:100%}
 .scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.012) 3px 4px);pointer-events:none}
 </style></head><body>
-<div class="top"><span class="logo">AREKHANDIA / TRADING DESK</span><span class="badge">SIMULATION</span></div>
-<div class="tapewrap"><span class="tapein"><span class="tk" id="health">PROTOTYP · STÜNDLICHER CHECK</span></span></div>
+<div class="top"><span class="logo"><span class="wordmark" aria-hidden="true">◉</span> TRADING DESK <span class="edition">/ A01</span></span><span class="badge">SIMULATION</span></div>
+<div class="tapewrap"><span class="tapein"><span class="tk" id="health"><span class="livepin heartbeat" aria-hidden="true"></span>PROTOTYP · PAPER-BOT LÄUFT · CHECK STÜNDLICH</span></span></div>
+<div class="marquee" aria-label="Kurse zum letzten Tagesschluss"><div class="marquee-clip"><div class="marquee-track"><div class="marquee-group"><span class="tk">BTC <b>$43'982.33</b> <i style="color:#a72542">-0.6%</i></span><span class="tk">ETH <b>$1'358.70</b> <i style="color:#a72542">-1.5%</i></span><span class="tk">LTC <b>$40.27</b> <i style="color:#a72542">-0.9%</i></span></div><div class="marquee-group" aria-hidden="true"><span class="tk">BTC <b>$43'982.33</b> <i style="color:#a72542">-0.6%</i></span><span class="tk">ETH <b>$1'358.70</b> <i style="color:#a72542">-1.5%</i></span><span class="tk">LTC <b>$40.27</b> <i style="color:#a72542">-0.9%</i></span></div></div></div><button id="ticker-motion" type="button" aria-label="Ticker-Bewegung pausieren" aria-pressed="false">Ⅱ</button></div>
 <div class="hero">
-  <div class="eq">$10'000.00</div>
+  <div class="balance-label">KONTOSTAND · USD PAPER</div><div class="eq">$10'000.00</div>
   <div class="pills">
-    <span class="pill" style="color:#29f19c">▲ +0.0% GESAMT</span>
-    <span class="pill" style="color:#29f19c">PAPIERGELD</span>
+    <span class="pill" style="color:#087a52">▲ +0.0% GESAMT</span>
+    <span class="pill" style="color:#087a52">PAPIERGELD</span>
   </div>
 </div>
 <div class="panel"><div class="scan"></div><div class="ptitle">MARKT-NETZ · TAGESKERZEN 16.12.2026</div>
-<canvas id="net" width="760" height="660"></canvas><div class="markets"><span class="tk">BTC <b>$43'982.33</b> <i style="color:#ff5064">-0.6%</i></span><span class="tk">ETH <b>$1'358.70</b> <i style="color:#ff5064">-1.5%</i></span><span class="tk">LTC <b>$40.27</b> <i style="color:#ff5064">-0.9%</i></span></div></div>
+<canvas id="net" width="760" height="660" aria-label="Krypto-Kurse und Abstand zum Kaufsignal"></canvas><div class="network-key"><span>01 / SIGNALNETZ</span><span>NÄHER AM SIGNAL = WEITER AUSSEN</span></div></div>
 <div class="grid">
   <div class="kpi"><div class="l">BARGELD</div><div class="v">$10'000.00</div></div>
   <div class="kpi"><div class="l">INVESTIERT</div><div class="v">$0.00</div></div>
@@ -59,6 +80,7 @@ canvas{display:block;width:100%}
   <div class="kpi"><div class="l">GEBÜHREN</div><div class="v">$0.00</div></div>
   <div class="kpi"><div class="l">TREFFERQUOTE</div><div class="v">—</div></div>
 </div>
+<div class="trace"><span class="trace-label">CHECKLOG</span><span>DATEN <b>✓</b></span><span>SIGNALE <b>✓</b></span><span>SIM. TRADES <b>00</b></span></div>
 <div class="duo">
   <div class="panel" style="margin-top:0"><div class="scan"></div><div class="ptitle">ALLOCATION</div><canvas id="donut" width="320" height="240"></canvas></div>
   <div class="panel" style="margin-top:0"><div class="scan"></div><div class="ptitle">EQUITY-KURVE</div><canvas id="eqc" width="320" height="240"></canvas></div>
@@ -74,79 +96,119 @@ canvas{display:block;width:100%}
 <div class="foot">START $10'000.00 · LETZTER CHECK 17.12.2026 · 11:13 CET<br>KEIN ECHTES GELD · KEINE ECHTEN ORDERS</div>
 <script>
 const NODES=[["BTC", 0.5217, 0, -0.0058, 43982.33], ["ETH", 0.5478, 0, -0.0147, 1358.7], ["LTC", 0.6503, 0, -0.0087, 40.27]], PTS=[], TOT=0.0, CASHF=1.0;
-const GREEN='#29f19c',RED='#ff5064';
+const GREEN='#087a52',RED='#a72542',ACTIVE=true;
+const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+const control=document.getElementById('ticker-motion');
+if(control)control.addEventListener('click',()=>{
+ const paused=control.closest('.marquee').classList.toggle('paused');
+ control.setAttribute('aria-pressed',String(paused));
+ control.setAttribute('aria-label',paused?'Ticker-Bewegung fortsetzen':'Ticker-Bewegung pausieren');
+ control.textContent=paused?'▷':'Ⅱ';
+ if(!paused)control.blur();
+});
 function net(){
 const cv=document.getElementById('net'),x=cv.getContext('2d'),W=760,H=660,cx=W/2,cy=H/2+10,R=252;
-let rot=0;
-function frame(){
+function frame(time){
+const phase=(time/9500)%1;
+const rot=phase*2*Math.PI;
 x.clearRect(0,0,W,H);
-x.strokeStyle='#141c29';x.lineWidth=1;
+x.strokeStyle='#aebfb2';x.lineWidth=1;
 for(const r of [R*.36,R*.68,R]){x.beginPath();x.arc(cx,cy,r,0,7);x.stroke()}
 for(let i=0;i<72;i++){const a=i/72*2*Math.PI,l=i%6?4:10;
 x.beginPath();x.moveTo(cx+Math.cos(a)*(R-l),cy+Math.sin(a)*(R-l));x.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);x.stroke()}
 if(x.createConicGradient){const g=x.createConicGradient(rot,cx,cy);
-g.addColorStop(0,'rgba(41,241,156,.10)');g.addColorStop(.1,'rgba(41,241,156,0)');g.addColorStop(1,'rgba(41,241,156,0)');
-x.fillStyle=g;x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R,0,7);x.fill()}
+g.addColorStop(0,'rgba(38,171,106,.22)');g.addColorStop(.14,'rgba(38,171,106,0)');g.addColorStop(1,'rgba(38,171,106,0)');
+x.fillStyle=g;x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R,0,2*Math.PI);x.fill();
+const sweep=x.createLinearGradient(cx,cy,cx+Math.cos(rot)*R,cy+Math.sin(rot)*R);
+sweep.addColorStop(0,'rgba(38,171,106,0)');sweep.addColorStop(1,'rgba(38,171,106,.64)');
+x.strokeStyle=sweep;x.lineWidth=1.6;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(rot)*R,cy+Math.sin(rot)*R);x.stroke(); x.lineWidth=1;}
 const n=NODES.length;
 const prs=NODES.map(d=>Math.min(Math.max(d[1],0.3),1.02));
 const pmin=Math.min(...prs),pmax=Math.max(...prs),pspread=Math.max(pmax-pmin,0.02);
 const P=[];
 NODES.forEach((d,i)=>{
-const a=-Math.PI/2+i/n*2*Math.PI;
+const a=-Math.PI/2+i/n*2*Math.PI+(ACTIVE&&!reduce.matches ? time/33000*2*Math.PI : 0);
 const prox=Math.min(Math.max(d[1],0.3),1.02);
-const rf=d[2]?0.99:0.26+0.68*Math.min(1,Math.max(0,(prox-0.65)/0.35));
+const rf=d[2]?0.98:0.55+0.39*Math.min(1,Math.max(0,(prox-0.63)/0.37));
 P.push([cx+Math.cos(a)*R*rf,cy+Math.sin(a)*R*rf,a]);
 });
 for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
-x.strokeStyle='rgba(70,95,130,.16)';x.beginPath();x.moveTo(P[i][0],P[i][1]);x.lineTo(P[j][0],P[j][1]);x.stroke()}
+x.strokeStyle='rgba(17,98,73,.16)';x.beginPath();x.moveTo(P[i][0],P[i][1]);x.lineTo(P[j][0],P[j][1]);x.stroke()}
 NODES.forEach((d,i)=>{
 const [px,py,a]=P[i],held=d[2],col=d[3]>=0?GREEN:RED;
-x.strokeStyle=held?col:'rgba(90,110,140,.35)';x.lineWidth=held?2:1;
+x.strokeStyle=held?col:'rgba(17,110,75,.62)';x.lineWidth=held?2:1;
 x.beginPath();x.moveTo(cx,cy);x.lineTo(px,py);x.stroke();x.lineWidth=1;
 if(held){x.save();x.shadowColor=col;x.shadowBlur=18;x.fillStyle=col;x.beginPath();x.arc(px,py,9,0,7);x.fill();x.restore();
 x.strokeStyle=col;x.beginPath();x.arc(px,py,15,0,7);x.stroke()}
-else{x.fillStyle='#04060b';x.strokeStyle=col;x.beginPath();x.arc(px,py,6.5,0,7);x.fill();x.stroke()}
+else{x.fillStyle='#eeeee7';x.strokeStyle=col;x.beginPath();x.arc(px,py,7.5,0,7);x.fill();x.stroke()}
+if(ACTIVE&&!reduce.matches){
+ const pulse=(time/2100+i*.32)%1;
+ x.globalAlpha=(1-pulse)*.62; x.strokeStyle=col; x.lineWidth=1.7;
+ x.beginPath();x.arc(px,py,9+pulse*16,0,2*Math.PI);x.stroke();x.globalAlpha=1;x.lineWidth=1;
+}
 const lx=cx+Math.cos(a)*(R+40),ly=cy+Math.sin(a)*(R+40);
 x.textAlign='center';
-x.fillStyle='#9aa8bb';x.font='600 18px ui-monospace,Menlo,monospace';x.fillText(d[0],lx,ly+2);
-x.fillStyle=col;x.font='14px ui-monospace,monospace';
+x.fillStyle='#19392d';x.font='700 22px ui-monospace,Menlo,monospace';x.fillText(d[0],lx,ly+2);
+x.fillStyle=col;x.font='17px ui-monospace,monospace';
 x.fillText((d[3]>=0?'+':'')+(d[3]*100).toFixed(1)+'%',lx,ly+21);
 });
-x.fillStyle='#0b0f18';x.strokeStyle='#223041';x.lineWidth=1.5;
-x.beginPath();x.arc(cx,cy,52,0,7);x.fill();x.stroke();
-x.strokeStyle='rgba(41,241,156,.25)';x.beginPath();x.arc(cx,cy,58,0,7);x.stroke();x.lineWidth=1;
-x.fillStyle='#8290a3';x.font='600 12px ui-monospace,monospace';x.textAlign='center';
-x.fillText('PAPER DESK',cx,cy-8);
-x.fillStyle='#dbe4ee';x.font='700 16px ui-monospace,monospace';
-x.fillText('0 POS · SCAN',cx,cy+13);
+const aura=x.createRadialGradient(cx,cy,26,cx,cy,148);
+aura.addColorStop(0,'rgba(0,175,99,.28)');aura.addColorStop(1,'rgba(0,175,99,0)');
+x.fillStyle=aura;x.beginPath();x.arc(cx,cy,148,0,2*Math.PI);x.fill();
+x.fillStyle='#10261d';x.strokeStyle='#70dba7';x.lineWidth=2.2;
+x.beginPath();x.arc(cx,cy,62,0,2*Math.PI);x.fill();x.stroke();
+x.strokeStyle='#4b9873';x.lineWidth=1.5;
+x.beginPath();x.arc(cx,cy,70,0,2*Math.PI);x.stroke();
+x.save();x.translate(cx,cy);x.strokeStyle='#d5fff0';x.lineWidth=3.2;x.lineCap='round';
+for(let k=0;k<5;k++){
+ x.save();x.rotate(k*2*Math.PI/5);
+ x.beginPath();x.moveTo(-5,0);x.bezierCurveTo(4,-24,22,-29,34,-12);x.bezierCurveTo(39,-1,34,9,28,13);x.stroke();x.restore();
+}
+x.restore();
+x.fillStyle='#123f2d';x.textAlign='center';x.font='700 18px ui-monospace,Menlo,monospace';
+x.fillText('PAPER HUB',cx,cy+102);
 
 }
-frame();
+let req=0,last=-Infinity,onscreen=true;
+function advance(now){
+ if(now-last>=32){frame(now);last=now;}
+ if(ACTIVE&&!reduce.matches&&!document.hidden&&onscreen)req=requestAnimationFrame(advance);
+ else req=0;
+}
+function sync(){
+ if(req)cancelAnimationFrame(req);req=0;
+ if(ACTIVE&&!reduce.matches&&!document.hidden&&onscreen)req=requestAnimationFrame(advance);
+ else if(!document.hidden)frame(0);
+}
+if('IntersectionObserver' in window)new IntersectionObserver(([item])=>{onscreen=item.isIntersecting;sync();}).observe(cv);
+document.addEventListener('visibilitychange',sync);
+if(reduce.addEventListener)reduce.addEventListener('change',sync);
+sync();
 }
 function donut(){
 const cv=document.getElementById('donut'),x=cv.getContext('2d'),cx=160,cy=115,R=78,r=52;
 x.clearRect(0,0,320,240);
 x.lineWidth=26;
-x.strokeStyle='#223041';x.beginPath();x.arc(cx,cy,(R+r)/2,0,7);x.stroke();
-x.strokeStyle='#3b82f6';x.beginPath();x.arc(cx,cy,(R+r)/2,-Math.PI/2,-Math.PI/2+CASHF*2*Math.PI);x.stroke();
+x.strokeStyle='#658278';x.beginPath();x.arc(cx,cy,(R+r)/2,0,7);x.stroke();
+x.strokeStyle='#4b7777';x.beginPath();x.arc(cx,cy,(R+r)/2,-Math.PI/2,-Math.PI/2+CASHF*2*Math.PI);x.stroke();
 x.strokeStyle=GREEN;x.beginPath();x.arc(cx,cy,(R+r)/2,-Math.PI/2+CASHF*2*Math.PI,-Math.PI/2+2*Math.PI);x.stroke();
-x.fillStyle='#8290a3';x.font='600 11px ui-monospace,monospace';x.textAlign='center';
-x.fillText('CASH',cx,cy-10);x.fillStyle='#dbe4ee';x.font='700 17px ui-monospace,monospace';
+x.fillStyle='#354a43';x.font='600 11px ui-monospace,monospace';x.textAlign='center';
+x.fillText('CASH',cx,cy-10);x.fillStyle='#142220';x.font='700 17px ui-monospace,monospace';
 x.fillText(Math.round(CASHF*100)+'%',cx,cy+12);
-x.fillStyle='#8290a3';x.font='10px ui-monospace,monospace';
+x.fillStyle='#354a43';x.font='10px ui-monospace,monospace';
 x.fillText('BLAU BARGELD · GRÜN INVESTIERT',160,224);
 }
 function eqc(){
 const cv=document.getElementById('eqc'),x=cv.getContext('2d'),W=320,H=240;
 x.clearRect(0,0,W,H);
-if(PTS.length<2){x.fillStyle='#8492a6';x.font='12px ui-monospace,monospace';x.textAlign='center';
+if(PTS.length<2){x.fillStyle='#465a50';x.font='12px ui-monospace,monospace';x.textAlign='center';
 x.fillText('NOCH KEIN',W/2,H/2-8);x.fillText('VERLAUF',W/2,H/2+10);return}
 const v=PTS.map(p=>p[1]),lo=Math.min(...v),hi=Math.max(...v),sp=Math.max(hi-lo,1e-9);
 const col=TOT>=0?GREEN:RED;
 x.strokeStyle=col;x.lineWidth=2;x.beginPath();
 PTS.forEach((p,i)=>{const px=p[0]/(PTS.length-1)*W,py=H-16-(p[1]-lo)/sp*(H-44);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();
 x.lineTo(W,H);x.lineTo(0,H);x.closePath();
-const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,TOT>=0?'rgba(41,241,156,.22)':'rgba(255,80,100,.22)');g.addColorStop(1,'rgba(0,0,0,0)');
+const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,TOT>=0?'rgba(38,171,106,.22)':'rgba(255,80,100,.22)');g.addColorStop(1,'rgba(0,0,0,0)');
 x.fillStyle=g;x.fill();
 }
 net();donut();eqc();
