@@ -1,0 +1,145 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+
+<title>Trading Desk — Simulation</title>
+<style>
+*{margin:0;box-sizing:border-box}
+body{background:#04060b;color:#dbe4ee;font-family:ui-monospace,'SF Mono',Menlo,monospace;padding:10px 10px 30px;max-width:430px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;padding:2px 2px 8px}
+.logo{font-size:11px;letter-spacing:.2em;color:#7e8ca0}
+.badge{font-size:10px;letter-spacing:.18em;color:#ff5064;border:1px solid #ff5064;border-radius:4px;padding:3px 8px}
+.tapewrap{overflow:hidden;border-top:1px solid #16202e;border-bottom:1px solid #16202e;padding:5px 0;white-space:nowrap}
+.tapein{display:inline-block;animation:none}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.tk{font-size:11px;color:#8d99ab;margin-right:22px;letter-spacing:.04em}
+.tk b{color:#dbe4ee;font-weight:600}
+.tk i{font-style:normal}
+.hero{text-align:center;margin:10px 0 2px}
+.eq{font-size:44px;font-weight:700;letter-spacing:-.01em;text-shadow:0 0 24px rgba(41,241,156,.12)}
+.pills{display:flex;gap:8px;justify-content:center;margin-top:6px}
+.pill{font-size:12px;padding:3px 10px;border-radius:4px;border:1px solid #16202e;background:#0b0f18}
+.panel{background:#0b0f18;border:1px solid #16202e;border-radius:10px;margin-top:10px;padding:10px;position:relative;overflow:hidden}
+.ptitle{font-size:9.5px;letter-spacing:.2em;color:#8290a3;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.kpi{background:#0b0f18;border:1px solid #16202e;border-radius:8px;padding:8px}
+.kpi .l{font-size:8.5px;letter-spacing:.13em;color:#8290a3}
+.kpi .v{font-size:14px;font-weight:700;margin-top:3px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.trow{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #10161f;font-size:11px;align-items:baseline}
+.trow:last-child{border-bottom:none}
+.tt{color:#8290a3;white-space:nowrap}
+.ts{font-weight:700;white-space:nowrap}
+.td{color:#8d99ab;flex:1;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tv,.tp{white-space:nowrap;text-align:right}
+.empty{color:#8492a6;font-size:10px;letter-spacing:.1em;text-align:center;padding:12px 0}
+.note{background:#0f0d07;border:1px solid #2a2410;color:#a5935a;font-size:9.5px;letter-spacing:.03em;line-height:1.55;border-radius:8px;padding:9px 11px;margin-top:10px}
+.foot{color:#3d4656;font-size:9px;letter-spacing:.08em;text-align:center;margin-top:12px;line-height:1.7}
+canvas{display:block;width:100%}
+.scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.012) 3px 4px);pointer-events:none}
+</style></head><body>
+<div class="top"><span class="logo">AREKHANDIA / TRADING DESK</span><span class="badge">SIMULATION</span></div>
+<div class="tapewrap"><span class="tapein"><span class="tk">PROTOTYP · SIMULIERTER HANDEL PAUSIERT</span></span></div>
+<div class="hero">
+  <div class="eq">$10'000.00</div>
+  <div class="pills">
+    <span class="pill" style="color:#29f19c">▲ +0.0% GESAMT</span>
+    <span class="pill" style="color:#29f19c">PAPIERGELD</span>
+  </div>
+</div>
+<div class="panel"><div class="scan"></div><div class="ptitle">MARKT-NETZ · PAUSIERT</div>
+<canvas id="net" width="760" height="660"></canvas></div>
+<div class="grid">
+  <div class="kpi"><div class="l">BARGELD</div><div class="v">$10'000.00</div></div>
+  <div class="kpi"><div class="l">INVESTIERT</div><div class="v">$0.00</div></div>
+  <div class="kpi"><div class="l">POSITIONEN</div><div class="v">0</div></div>
+  <div class="kpi"><div class="l">TRADES</div><div class="v">0</div></div>
+  <div class="kpi"><div class="l">GEBÜHREN</div><div class="v">$0.00</div></div>
+  <div class="kpi"><div class="l">TREFFERQUOTE</div><div class="v">—</div></div>
+</div>
+<div class="duo">
+  <div class="panel" style="margin-top:0"><div class="scan"></div><div class="ptitle">ALLOCATION</div><canvas id="donut" width="320" height="240"></canvas></div>
+  <div class="panel" style="margin-top:0"><div class="scan"></div><div class="ptitle">EQUITY-KURVE</div><canvas id="eqc" width="320" height="240"></canvas></div>
+</div>
+<div class="panel"><div class="scan"></div><div class="ptitle">OFFENE POSITIONEN</div><div class="empty">Keine offenen Positionen.</div></div>
+<div class="panel"><div class="scan"></div><div class="ptitle">TRADE TAPE</div><div class="empty">Noch keine simulierten Trades.</div></div>
+<div class="note">Prototyp. Der simulierte Handel ist pausiert. Du siehst den letzten geprüften Stand des Papierkontos. Backtest-Zahlen sind bis zum neuen Test ausgeblendet.</div>
+<div class="foot">START $10'000.00 · KONTOSTAND VOM 2026-12-17 03:15 UTC<br>KEIN ECHTES GELD · KEINE ECHTEN ORDERS</div>
+<script>
+const NODES=[], PTS=[], TOT=0.0, CASHF=1.0;
+const GREEN='#29f19c',RED='#ff5064';
+function net(){
+const cv=document.getElementById('net'),x=cv.getContext('2d'),W=760,H=660,cx=W/2,cy=H/2+10,R=252;
+let rot=0;
+function frame(){
+x.clearRect(0,0,W,H);
+x.strokeStyle='#141c29';x.lineWidth=1;
+for(const r of [R*.36,R*.68,R]){x.beginPath();x.arc(cx,cy,r,0,7);x.stroke()}
+for(let i=0;i<72;i++){const a=i/72*2*Math.PI,l=i%6?4:10;
+x.beginPath();x.moveTo(cx+Math.cos(a)*(R-l),cy+Math.sin(a)*(R-l));x.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);x.stroke()}
+if(x.createConicGradient){const g=x.createConicGradient(rot,cx,cy);
+g.addColorStop(0,'rgba(41,241,156,.10)');g.addColorStop(.1,'rgba(41,241,156,0)');g.addColorStop(1,'rgba(41,241,156,0)');
+x.fillStyle=g;x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,R,0,7);x.fill()}
+const n=NODES.length;
+const prs=NODES.map(d=>Math.min(Math.max(d[1],0.3),1.02));
+const pmin=Math.min(...prs),pmax=Math.max(...prs),pspread=Math.max(pmax-pmin,0.02);
+const P=[];
+NODES.forEach((d,i)=>{
+const a=-Math.PI/2+i/n*2*Math.PI;
+const prox=Math.min(Math.max(d[1],0.3),1.02);
+const rf=d[2]?0.99:0.18+0.78*(prox-pmin)/pspread;
+P.push([cx+Math.cos(a)*R*rf,cy+Math.sin(a)*R*rf,a]);
+});
+for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+x.strokeStyle='rgba(70,95,130,.16)';x.beginPath();x.moveTo(P[i][0],P[i][1]);x.lineTo(P[j][0],P[j][1]);x.stroke()}
+NODES.forEach((d,i)=>{
+const [px,py,a]=P[i],held=d[2],col=d[3]>=0?GREEN:RED;
+x.strokeStyle=held?col:'rgba(90,110,140,.35)';x.lineWidth=held?2:1;
+x.beginPath();x.moveTo(cx,cy);x.lineTo(px,py);x.stroke();x.lineWidth=1;
+if(held){x.save();x.shadowColor=col;x.shadowBlur=18;x.fillStyle=col;x.beginPath();x.arc(px,py,9,0,7);x.fill();x.restore();
+x.strokeStyle=col;x.beginPath();x.arc(px,py,15,0,7);x.stroke()}
+else{x.fillStyle='#04060b';x.strokeStyle=col;x.beginPath();x.arc(px,py,6.5,0,7);x.fill();x.stroke()}
+const lx=cx+Math.cos(a)*(R+40),ly=cy+Math.sin(a)*(R+40);
+x.textAlign='center';
+x.fillStyle='#9aa8bb';x.font='600 18px ui-monospace,Menlo,monospace';x.fillText(d[0],lx,ly+2);
+x.fillStyle=col;x.font='14px ui-monospace,monospace';
+x.fillText((d[3]>=0?'+':'')+(d[3]*100).toFixed(1)+'%',lx,ly+21);
+});
+x.fillStyle='#0b0f18';x.strokeStyle='#223041';x.lineWidth=1.5;
+x.beginPath();x.arc(cx,cy,52,0,7);x.fill();x.stroke();
+x.strokeStyle='rgba(41,241,156,.25)';x.beginPath();x.arc(cx,cy,58,0,7);x.stroke();x.lineWidth=1;
+x.fillStyle='#8290a3';x.font='600 12px ui-monospace,monospace';x.textAlign='center';
+x.fillText('PAPER DESK',cx,cy-8);
+x.fillStyle='#dbe4ee';x.font='700 16px ui-monospace,monospace';
+x.fillText('0 POS · PAUSE',cx,cy+13);
+
+}
+frame();
+}
+function donut(){
+const cv=document.getElementById('donut'),x=cv.getContext('2d'),cx=160,cy=115,R=78,r=52;
+x.clearRect(0,0,320,240);
+x.lineWidth=26;
+x.strokeStyle='#223041';x.beginPath();x.arc(cx,cy,(R+r)/2,0,7);x.stroke();
+x.strokeStyle='#3b82f6';x.beginPath();x.arc(cx,cy,(R+r)/2,-Math.PI/2,-Math.PI/2+CASHF*2*Math.PI);x.stroke();
+x.strokeStyle=GREEN;x.beginPath();x.arc(cx,cy,(R+r)/2,-Math.PI/2+CASHF*2*Math.PI,-Math.PI/2+2*Math.PI);x.stroke();
+x.fillStyle='#8290a3';x.font='600 11px ui-monospace,monospace';x.textAlign='center';
+x.fillText('CASH',cx,cy-10);x.fillStyle='#dbe4ee';x.font='700 17px ui-monospace,monospace';
+x.fillText(Math.round(CASHF*100)+'%',cx,cy+12);
+x.fillStyle='#8290a3';x.font='10px ui-monospace,monospace';
+x.fillText('BLAU BARGELD · GRÜN INVESTIERT',160,224);
+}
+function eqc(){
+const cv=document.getElementById('eqc'),x=cv.getContext('2d'),W=320,H=240;
+x.clearRect(0,0,W,H);
+if(PTS.length<2){x.fillStyle='#8492a6';x.font='12px ui-monospace,monospace';x.textAlign='center';
+x.fillText('NOCH KEIN',W/2,H/2-8);x.fillText('VERLAUF',W/2,H/2+10);return}
+const v=PTS.map(p=>p[1]),lo=Math.min(...v),hi=Math.max(...v),sp=Math.max(hi-lo,1e-9);
+const col=TOT>=0?GREEN:RED;
+x.strokeStyle=col;x.lineWidth=2;x.beginPath();
+PTS.forEach((p,i)=>{const px=p[0]/(PTS.length-1)*W,py=H-16-(p[1]-lo)/sp*(H-44);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();
+x.lineTo(W,H);x.lineTo(0,H);x.closePath();
+const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,TOT>=0?'rgba(41,241,156,.22)':'rgba(255,80,100,.22)');g.addColorStop(1,'rgba(0,0,0,0)');
+x.fillStyle=g;x.fill();
+}
+net();donut();eqc();
+</script></body></html>
